@@ -135,6 +135,30 @@ impl Highlighting {
     }
 }
 
+/// The language math is written in between `$…$` and `$$…$$`.
+///
+/// Whichever language is chosen, math is rendered to MathML when the site is built.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum MathEngine {
+    /// Math is not parsed: dollar signs are plain text.
+    #[default]
+    None,
+    /// Math is written in LaTeX.
+    Latex,
+    /// Math is written in Typst. Requires Zola to be built with the `typst` feature.
+    Typst,
+}
+
+/// How the math found in Markdown is rendered.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct Math {
+    /// The engine used for the whole site. Defaults to `none`.
+    /// A page can pick another one with `math` in its front matter.
+    pub engine: MathEngine,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct Markdown {
@@ -166,6 +190,8 @@ pub struct Markdown {
     pub insert_anchor_links: InsertAnchor,
     /// Whether to enable GitHub-style alerts
     pub github_alerts: bool,
+    /// Rendering of math to MathML
+    pub math: Math,
 }
 
 impl Markdown {
@@ -237,6 +263,7 @@ impl Default for Markdown {
             lazy_async_image: false,
             insert_anchor_links: InsertAnchor::None,
             github_alerts: false,
+            math: Math::default(),
         }
     }
 }

@@ -1,0 +1,5 @@
+---
+source: components/markdown/tests/math.rs
+expression: body
+---
+<p>Pythagoras: <math><msup><mi>𝑎</mi><mn>2</mn></msup><mo>+</mo><msup><mi>𝑏</mi><mn>2</mn></msup><mo>=</mo><msup><mi>𝑐</mi><mn>2</mn></msup></math>.</p>

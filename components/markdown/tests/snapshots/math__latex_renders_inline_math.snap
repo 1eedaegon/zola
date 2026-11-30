@@ -1,0 +1,5 @@
+---
+source: components/markdown/tests/math.rs
+expression: body
+---
+<p>Euler: <math><msup><mi>e</mi><mrow><mi>i</mi><mi>π</mi></mrow></msup><mo>+</mo><mn>1</mn><mo>=</mo><mn>0</mn></math>.</p>

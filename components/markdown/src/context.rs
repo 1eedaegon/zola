@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use ahash::AHashMap;
-use config::Config;
+use config::{Config, MathEngine};
 use pulldown_cmark::Options;
 use tera::Tera;
 use utils::types::InsertAnchor;
@@ -16,6 +16,8 @@ pub struct MarkdownContext<'a> {
     pub current_permalink: &'a str,
     pub current_path: &'a str,
     pub insert_anchor: InsertAnchor,
+    /// The engine rendering the math of this content
+    pub math: MathEngine,
 }
 
 impl<'a> MarkdownContext<'a> {
@@ -37,6 +39,9 @@ impl<'a> MarkdownContext<'a> {
         }
         if self.config.markdown.github_alerts {
             opts.insert(Options::ENABLE_GFM);
+        }
+        if self.math != MathEngine::None {
+            opts.insert(Options::ENABLE_MATH);
         }
         opts
     }

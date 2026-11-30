@@ -7,17 +7,23 @@ include = ["src/**/*"]
 [dependencies]
 ahash = { workspace = true }
 gh-emoji = { workspace = true }
+math-core = { workspace = true }
 pulldown-cmark = { workspace = true }
 pulldown-cmark-escape = { workspace = true }
 regex = { workspace = true }
 tera = { workspace = true }
 giallo = { workspace = true }
 log = { workspace = true }
+typst = { workspace = true, optional = true }
+typst-html = { workspace = true, optional = true }
 
 errors = { workspace = true }
 utils = { workspace = true }
 config = { workspace = true }
 render = { workspace = true }
+
+[features]
+typst = ["dep:typst", "dep:typst-html"]
 
 [dev-dependencies]
 templates = { workspace = true }

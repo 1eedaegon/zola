@@ -96,6 +96,7 @@ pub fn render_page(
         current_permalink: &page.permalink,
         current_path: &page.file.relative,
         insert_anchor,
+        math: page.meta.math.unwrap_or(config.markdown.math.engine),
     };
     let res = markdown::render_content(&input, &context)
         .with_context(|| format!("Failed to render content of {}", page.file.path.display()))?;
@@ -123,7 +124,7 @@ mod tests {
 
     use ahash::AHashMap;
 
-    use config::Config;
+    use config::{Config, MathEngine};
     use content::{Library, Page};
     use render::{RenderCache, Renderer};
     use templates::ZOLA_TERA;
@@ -263,6 +264,57 @@ And here's another. [^3]
         </ol>
         </section>
         "#);
+    }
+
+    fn rendered_content(config: &Config, content: &str) -> String {
+        let library = Library::default();
+        let mut cache = RenderCache::new(config);
+        cache.build(&library, &[], &ZOLA_TERA);
+        let mut page =
+            Page::parse(Path::new("hello.md"), content, config, &PathBuf::new()).unwrap();
+        render_page(
+            &mut page,
+            make_renderer(config, &library, &cache),
+            &HashMap::default(),
+            &AHashMap::default(),
+            &ZOLA_TERA,
+            config,
+            InsertAnchor::None,
+        )
+        .unwrap();
+        page.content
+    }
+
+    #[test]
+    fn page_uses_the_math_engine_of_the_config() {
+        let mut config = Config::default_for_test();
+        config.markdown.math.engine = MathEngine::Latex;
+        let content = rendered_content(&config, "+++\n+++\n$x$");
+        assert!(content.contains("<math"), "{content}");
+    }
+
+    #[test]
+    fn page_can_pick_its_own_math_engine() {
+        let config = Config::default_for_test();
+        let content = rendered_content(&config, "+++\nmath = \"latex\"\n+++\n$x$");
+        assert!(content.contains("<math"), "{content}");
+    }
+
+    #[cfg(feature = "typst")]
+    #[test]
+    fn page_can_pick_typst_on_a_latex_site() {
+        let mut config = Config::default_for_test();
+        config.markdown.math.engine = MathEngine::Latex;
+        let content = rendered_content(&config, "+++\nmath = \"typst\"\n+++\n$sqrt(x)$");
+        assert!(content.contains("<msqrt>"), "{content}");
+    }
+
+    #[test]
+    fn page_can_turn_math_off() {
+        let mut config = Config::default_for_test();
+        config.markdown.math.engine = MathEngine::Latex;
+        let content = rendered_content(&config, "+++\nmath = \"none\"\n+++\n$x$");
+        assert_eq!(content, "<p>$x$</p>\n");
     }
 
     #[test]

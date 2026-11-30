@@ -1,0 +1,7 @@
+---
+source: components/markdown/tests/math.rs
+expression: "body(content, MathEngine::Latex)"
+---
+<p>A reference to a later equation: <math><mtext><a href="#second">(2)</a></mtext></math>.</p>
+<p><math display="block"><mtable displaystyle="true" scriptlevel="0" style="width: 100%"><mtr><mtd style="width: 50%"></mtd><mtd><mi>a</mi><mo>=</mo><mi>b</mi></mtd><mtd style="width: 50%;text-align: right;justify-items: end;"><mtext>(1)</mtext></mtd></mtr></mtable></math></p>
+<p><math display="block"><mtable displaystyle="true" scriptlevel="0" style="width: 100%"><mtr><mtd style="width: 50%"></mtd><mtd><mi>c</mi><mo>=</mo><mi>d</mi></mtd><mtd style="width: 50%;text-align: right;justify-items: end;" id="second"><mtext>(2)</mtext></mtd></mtr></mtable></math></p>

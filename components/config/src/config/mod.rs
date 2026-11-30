@@ -501,6 +501,7 @@ impl Default for Config {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::MathEngine;
     use utils::slugs::SlugifyStrategy;
 
     #[test]
@@ -1146,6 +1147,47 @@ base_url = "example.com"
 "#;
         let config = Config::parse(config).unwrap();
         assert!(config.generate_robots_txt);
+    }
+
+    #[test]
+    fn math_is_disabled_by_default() {
+        let config = r#"
+title = "My Site"
+base_url = "example.com"
+"#;
+        let config = Config::parse(config).unwrap();
+        assert_eq!(config.markdown.math.engine, MathEngine::None);
+    }
+
+    #[test]
+    fn can_parse_math_engine() {
+        for (name, engine) in
+            [("none", MathEngine::None), ("latex", MathEngine::Latex), ("typst", MathEngine::Typst)]
+        {
+            let config = format!(
+                r#"
+title = "My Site"
+base_url = "example.com"
+
+[markdown.math]
+engine = "{name}"
+"#
+            );
+            let config = Config::parse(&config).unwrap();
+            assert_eq!(config.markdown.math.engine, engine);
+        }
+    }
+
+    #[test]
+    fn errors_on_unknown_math_engine() {
+        let config = r#"
+title = "My Site"
+base_url = "example.com"
+
+[markdown.math]
+engine = "mathjax"
+"#;
+        assert!(Config::parse(config).is_err());
     }
 
     // TODO: add a test for excluding paginated pages

@@ -53,5 +53,8 @@ jobs:
       - name: Cargo test
         run: cargo test --all
 
+      - name: Cargo test (Typst math)
+        run: cargo test -p markdown -p site --features typst
+
       - name: Build the zola docs
         run: cd docs && cargo run -- build

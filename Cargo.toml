@@ -74,6 +74,8 @@ same-file = "1"
 [features]
 indexing-zh = ["search/indexing-zh"]
 indexing-ja = ["search/indexing-ja"]
+# Rendering of math written in Typst. Off by default as it makes the binary a lot bigger.
+typst = ["site/typst"]
 
 [workspace.dependencies]
 # External dependencies
@@ -94,6 +96,7 @@ image = { version = "0.25", default-features = true, features = ["avif"] }
 fs-err = "3.2.2"
 lexical-sort = "0.3"
 log = "0.4"
+math-core = "0.9"
 minify-html = "0.18"
 nom-bibtex = "0.6"
 num-format = "0.4"
@@ -114,6 +117,8 @@ svg_metadata = "0.6"
 tera = {version = "2.0.0", features = ["fast", "glob_fs", "preserve_order"] }
 time = "0.3"
 toml = "1.2"
+typst = "0.15"
+typst-html = "0.15"
 unic-langid = "0.9"
 unicode-segmentation = "1.2"
 url = "2"
