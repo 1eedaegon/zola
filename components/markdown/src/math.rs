@@ -1,0 +1,60 @@
+//! Rendering of the math found in Markdown to MathML, when the site is built.
+//!
+//! Browsers display MathML natively, so pages need no script, stylesheet or font to show math.
+
+use std::sync::LazyLock;
+
+use config::MathEngine;
+use errors::Error;
+use math_core::{LatexToMathML, MathCoreConfig, MathDisplay};
+use pulldown_cmark::Event;
+
+static LATEX: LazyLock<LatexToMathML> = LazyLock::new(|| {
+    LatexToMathML::new(MathCoreConfig::default(), Vec::new())
+        .expect("there are no custom macros that could fail to parse")
+});
+
+/// Replaces every math event by the MathML it renders to.
+///
+/// Returns one error per formula that could not be rendered. Their events are left as they are.
+pub(crate) fn render_events(events: &mut [Event], engine: MathEngine) -> Vec<Error> {
+    match engine {
+        // The parser was not looking for math: there is nothing to render
+        MathEngine::None => Vec::new(),
+        MathEngine::Latex => render_latex(events),
+    }
+}
+
+/// All the formulas are converted together, so that equations are numbered and references
+/// resolved across the whole content.
+fn render_latex(events: &mut [Event]) -> Vec<Error> {
+    let (indices, formulas): (Vec<usize>, Vec<(&str, MathDisplay)>) = events
+        .iter()
+        .enumerate()
+        .filter_map(|(index, event)| match event {
+            Event::InlineMath(source) => Some((index, (source.as_ref(), MathDisplay::Inline))),
+            Event::DisplayMath(source) => Some((index, (source.as_ref(), MathDisplay::Block))),
+            _ => None,
+        })
+        .unzip();
+    if formulas.is_empty() {
+        return Vec::new();
+    }
+
+    let mut rendered = Vec::with_capacity(formulas.len());
+    let mut errors = Vec::new();
+    let results = LATEX.convert_all(&formulas);
+    for ((index, (source, _)), result) in indices.into_iter().zip(&formulas).zip(results) {
+        match result {
+            Ok(converted) => rendered.push((index, converted.mathml)),
+            Err(err) => {
+                errors.push(Error::msg(format!("Failed to render LaTeX math `{source}`: {err}")))
+            }
+        }
+    }
+
+    for (index, mathml) in rendered {
+        events[index] = Event::InlineHtml(mathml.into());
+    }
+    errors
+}

@@ -135,6 +135,25 @@ impl Highlighting {
     }
 }
 
+/// What renders the math written between `$…$` and `$$…$$` when the site is built.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum MathEngine {
+    /// Math is not parsed: dollar signs are plain text.
+    #[default]
+    None,
+    /// Math is written in LaTeX and rendered to MathML.
+    Latex,
+}
+
+/// How the math found in Markdown is rendered.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct Math {
+    /// Defaults to `none`
+    pub engine: MathEngine,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct Markdown {
@@ -166,6 +185,8 @@ pub struct Markdown {
     pub insert_anchor_links: InsertAnchor,
     /// Whether to enable GitHub-style alerts
     pub github_alerts: bool,
+    /// Rendering of math to MathML
+    pub math: Math,
 }
 
 impl Markdown {
@@ -237,6 +258,7 @@ impl Default for Markdown {
             lazy_async_image: false,
             insert_anchor_links: InsertAnchor::None,
             github_alerts: false,
+            math: Math::default(),
         }
     }
 }

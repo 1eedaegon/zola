@@ -1,0 +1,7 @@
+---
+source: components/markdown/tests/math.rs
+expression: body
+---
+<p><math><mo stretchy="false">{</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mo lspace="0">.</mo><mo lspace="0" rspace="0.1667em">.</mo><mo lspace="0">.</mo><mo>,</mo><mi>n</mi><mo stretchy="false">}</mo></math></p>
+<p><math><msub><mi>a</mi><mn>1</mn></msub><mo lspace="0.2222em" rspace="0.2222em">∗</mo><msub><mi>b</mi><mn>2</mn></msub><mo lspace="0.2222em" rspace="0.2222em">∗</mo><msub><mi>c</mi><mn>3</mn></msub></math></p>
+<p><math display="block"><mtable displaystyle="false" scriptlevel="0"><mtr><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd></mtr></mtable></math></p>
