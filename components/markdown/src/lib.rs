@@ -1,5 +1,6 @@
 mod context;
 mod markdown;
+mod math;
 
 use errors::Result;
 

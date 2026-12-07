@@ -8,7 +8,7 @@ pub use crate::config::{
     languages::LanguageOptions,
     link_checker::LinkChecker,
     link_checker::LinkCheckerLevel,
-    markup::{HighlightStyle, Highlighting, Markdown},
+    markup::{HighlightStyle, Highlighting, Markdown, Math, MathEngine},
     search::{IndexFormat, Search},
     slugify::Slugify,
     taxonomies::TaxonomyConfig,

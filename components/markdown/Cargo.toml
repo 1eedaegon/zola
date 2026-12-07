@@ -13,6 +13,7 @@ regex = { workspace = true }
 tera = { workspace = true }
 giallo = { workspace = true }
 log = { workspace = true }
+typml = { workspace = true }
 
 errors = { workspace = true }
 utils = { workspace = true }

@@ -16,6 +16,7 @@ use utils::table_of_contents::{Heading, make_table_of_contents};
 use utils::types::InsertAnchor;
 
 use crate::MarkdownContext;
+use crate::math;
 
 const CONTINUE_READING: &str = "<span id=\"continue-reading\"></span>";
 static EMOJI_REPLACER: LazyLock<EmojiReplacer> = LazyLock::new(EmojiReplacer::new);
@@ -126,7 +127,9 @@ impl ImageBuffer {
         self.alt
             .iter()
             .filter_map(|e| match e {
-                Event::Text(t) | Event::Code(t) => Some(t.as_ref()),
+                Event::Text(t) | Event::Code(t) | Event::InlineMath(t) | Event::DisplayMath(t) => {
+                    Some(t.as_ref())
+                }
                 Event::SoftBreak | Event::HardBreak => Some(" "),
                 _ => None,
             })
@@ -231,7 +234,9 @@ impl HeadingBuffer {
         self.content
             .iter()
             .filter_map(|e| match e {
-                Event::Text(t) | Event::Code(t) => Some(t.as_ref()),
+                Event::Text(t) | Event::Code(t) | Event::InlineMath(t) | Event::DisplayMath(t) => {
+                    Some(t.as_ref())
+                }
                 _ => None,
             })
             .collect()
@@ -697,6 +702,8 @@ impl<'a> State<'a> {
 
     fn finish(mut self, ctx: &MarkdownContext) -> Result<Rendered> {
         self.render_footnotes(ctx);
+        // Only now is every event in its final place: math is rendered all at once
+        self.errors.extend(math::render_events(&mut self.output, ctx.config.markdown.math.engine));
         let summary = self.build_summary(ctx);
 
         if !self.errors.is_empty() {
