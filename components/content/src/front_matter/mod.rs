@@ -88,10 +88,10 @@ pub struct FrontMatter {
     pub template: Option<String>,
     /// Whether the page is included in the search index
     /// Defaults to `true` but is only used if search if explicitly enabled in the config.
-    pub in_search_index: bool,
+    pub in_search_index: Option<bool>,
     /// Whether the page is included in feeds (RSS/Atom)
     /// Defaults to `true`
-    pub include_in_feeds: bool,
+    pub include_in_feeds: Option<bool>,
     /// Whether to hide this page everywhere but still render it
     pub hidden: Option<bool>,
     /// The engine rendering the math of this page, if not the one from `markdown.math` in the config
@@ -146,8 +146,8 @@ impl Default for FrontMatter {
             authors: Vec::new(),
             aliases: Vec::new(),
             template: None,
-            in_search_index: true,
-            include_in_feeds: true,
+            in_search_index: None,
+            include_in_feeds: None,
             hidden: None,
             math: None,
             extra: Value::from(Map::new()),
@@ -194,9 +194,6 @@ impl FrontMatter {
             if f.paginate_path != DEFAULT_PAGINATE_PATH {
                 bail!("`paginate_path` can only be set on sections");
             }
-            if f.redirect_to.is_some() {
-                bail!("`redirect_to` can only be set on sections");
-            }
             if f.transparent {
                 bail!("`transparent` can only be set on sections");
             }
@@ -205,9 +202,6 @@ impl FrontMatter {
             }
             if f.page_template.is_some() {
                 bail!("`page_template` can only be set on sections");
-            }
-            if f.insert_anchor_links.is_some() {
-                bail!("`insert_anchor_links` can only be set on sections");
             }
         } else {
             if f.slug.is_some() {
@@ -281,13 +275,6 @@ mod tests {
         assert!(res.is_ok());
     }
 
-    #[test]
-    fn include_in_feeds_defaults_to_true() {
-        let content = &RawFrontMatter::Toml(r#"title = "Hello""#);
-        let res = FrontMatter::parse(content, Kind::Page).unwrap();
-        assert!(res.include_in_feeds);
-    }
-
     #[test_case(&RawFrontMatter::Toml(r#"
 title = "Hello"
 include_in_feeds = false
@@ -298,7 +285,7 @@ include_in_feeds: false
 "#); "yaml")]
     fn can_disable_include_in_feeds(content: &RawFrontMatter) {
         let res = FrontMatter::parse(content, Kind::Page).unwrap();
-        assert!(!res.include_in_feeds);
+        assert_eq!(res.include_in_feeds, Some(false));
     }
 
     #[test_case(&RawFrontMatter::Toml(r#"
@@ -733,11 +720,9 @@ authors:
     #[test_case(r#"paginate_by = 5"#, "paginate_by"; "paginate_by")]
     #[test_case(r#"paginate_reversed = true"#, "paginate_reversed"; "paginate_reversed")]
     #[test_case(r#"paginate_path = "p""#, "paginate_path"; "paginate_path")]
-    #[test_case(r#"redirect_to = "/hey""#, "redirect_to"; "redirect_to")]
     #[test_case(r#"transparent = true"#, "transparent"; "transparent")]
     #[test_case(r#"generate_feeds = true"#, "generate_feeds"; "generate_feeds")]
     #[test_case(r#"page_template = "a.html""#, "page_template"; "page_template")]
-    #[test_case(r#"insert_anchor_links = "left""#, "insert_anchor_links"; "insert_anchor_links")]
     fn errors_on_section_field_on_page(content: &str, field: &str) {
         let res = FrontMatter::parse(&RawFrontMatter::Toml(content), Kind::Page);
         let err = res.unwrap_err().to_string();
