@@ -329,11 +329,17 @@ impl Library {
         let mut ancestors = AHashMap::new();
         let mut subsections = AHashMap::new();
         let mut hidden_by_relative = AHashMap::new();
+        let mut in_search_index_by_relative = AHashMap::new();
+        let mut include_in_feeds_by_relative = AHashMap::new();
 
         // We iterate over the sections twice
         // The first time to build up the list of ancestors for each section
         for (path, section) in self.pages.iter().filter(|(_, x)| x.is_section()) {
             hidden_by_relative.insert(section.file.relative.clone(), section.meta.hidden);
+            in_search_index_by_relative
+                .insert(section.file.relative.clone(), section.meta.in_search_index);
+            include_in_feeds_by_relative
+                .insert(section.file.relative.clone(), section.meta.include_in_feeds);
             if let Some(ref grand_parent) = section.file.grand_parent {
                 subsections
                     // Using the original filename to work for multi-lingual sections
@@ -383,17 +389,23 @@ impl Library {
                 section.ancestors = parents.clone();
             }
 
-            // We look at the closest ancestor that has it set to true
-            let mut hidden = section.meta.hidden;
-            if hidden.is_none() {
-                for ancestor in section.ancestors.iter().rev() {
-                    if let Some(val) = hidden_by_relative[ancestor] {
-                        hidden = Some(val);
-                        break;
-                    }
-                }
-            }
-            section.hidden = hidden.unwrap_or(false);
+            // For each of those: its own value if set, otherwise the closest ancestor setting it
+            let closest = section.ancestors.iter().rev();
+            section.hidden = section
+                .meta
+                .hidden
+                .or_else(|| closest.clone().find_map(|a| hidden_by_relative[a]))
+                .unwrap_or(false);
+            section.in_search_index = section
+                .meta
+                .in_search_index
+                .or_else(|| closest.clone().find_map(|a| in_search_index_by_relative[a]))
+                .unwrap_or(true);
+            section.include_in_feeds = section
+                .meta
+                .include_in_feeds
+                .or_else(|| closest.clone().find_map(|a| include_in_feeds_by_relative[a]))
+                .unwrap_or(true);
         }
 
         // We pre-build the index filename for each language
@@ -406,8 +418,9 @@ impl Library {
             }
         }
 
-        // (path, hidden, ancestors, template)
-        let mut page_updates: Vec<(PathBuf, bool, Vec<String>, Option<String>)> = Vec::new();
+        // (path, (hidden, in_search_index, include_in_feeds), ancestors, template)
+        let mut page_updates: Vec<(PathBuf, (bool, bool, bool), Vec<String>, Option<String>)> =
+            Vec::new();
         // path -> (visible, hidden)
         let mut section_pages: AHashMap<PathBuf, (Vec<PathBuf>, Vec<PathBuf>)> = AHashMap::new();
 
@@ -418,9 +431,16 @@ impl Library {
             let mut parent_section_path = page.file.parent.join(parent_filename);
 
             // We've resolved the sections visibility before so we will just take the parent one
-            // if hidden is not explicitely set
+            // if hidden is not explicitly set
             let hidden = page.meta.hidden.unwrap_or_else(|| {
-                self.pages.get(&parent_section_path).map(|s| s.hidden).unwrap_or(false)
+                page.meta.redirect_to.is_some()
+                    || self.pages.get(&parent_section_path).map(|s| s.hidden).unwrap_or(false)
+            });
+            let in_search_index = page.meta.in_search_index.unwrap_or_else(|| {
+                self.pages.get(&parent_section_path).map(|s| s.in_search_index).unwrap_or(true)
+            });
+            let include_in_feeds = page.meta.include_in_feeds.unwrap_or_else(|| {
+                self.pages.get(&parent_section_path).map(|s| s.include_in_feeds).unwrap_or(true)
             });
             let mut page_ancestors = Vec::new();
             let mut template = page.meta.template.clone();
@@ -462,12 +482,20 @@ impl Library {
                     None => break,
                 }
             }
-            page_updates.push((path.clone(), hidden, page_ancestors, template));
+            page_updates.push((
+                path.clone(),
+                (hidden, in_search_index, include_in_feeds),
+                page_ancestors,
+                template,
+            ));
         }
 
-        for (path, hidden, ancestors, template) in page_updates {
+        for (path, (hidden, in_search_index, include_in_feeds), ancestors, template) in page_updates
+        {
             let page = self.pages.get_mut(&path).unwrap();
             page.hidden = hidden;
+            page.in_search_index = in_search_index;
+            page.include_in_feeds = include_in_feeds;
             page.ancestors = ancestors;
             page.meta.template = template;
         }

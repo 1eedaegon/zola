@@ -22,7 +22,7 @@ fn can_parse_site() {
     site.load().unwrap();
 
     // Correct number of pages (sections do not count as pages, draft are ignored)
-    assert_eq!(site.library.pages.values().filter(|p| p.is_page()).count(), 41);
+    assert_eq!(site.library.pages.values().filter(|p| p.is_page()).count(), 42);
     let posts_path = path.join("content").join("posts");
 
     // Make sure the page with a url doesn't have any sections
@@ -118,7 +118,7 @@ fn errors_on_unknown_taxonomies() {
     let mut page = Page::default();
     page.file.path = PathBuf::from("unknown/taxo.md");
     page.meta.taxonomies.insert("wrong".to_string(), vec![]);
-    let res = site.add_page(page, false);
+    let res = site.add_page(page);
     assert!(res.is_err());
     let err = res.unwrap_err();
     assert_eq!(
@@ -197,6 +197,11 @@ fn can_build_site_without_live_reload() {
     // redirect_to works
     assert!(file_exists!(public, "posts/tutorials/devops/index.html"));
     assert!(file_contains!(public, "posts/tutorials/devops/index.html", "docker"));
+    // on pages as well
+    assert!(file_contains!(public, "posts/redirect/index.html", "posts/python"));
+    assert!(!file_contains!(public, "posts/redirect/index.html", "Body should not be rendered"));
+    assert!(!file_contains!(public, "atom.xml", "posts/redirect/"));
+    assert!(!file_contains!(public, "sitemap.xml", "posts/redirect/"));
 
     // We do have categories
     assert!(file_exists!(public, "categories/index.html"));
@@ -652,6 +657,8 @@ fn can_build_site_with_pagination_for_taxonomy() {
             let mut pages = vec![];
 
             let pages_data = std::mem::replace(&mut library.pages, AHashMap::new());
+            let mut pages_data: Vec<_> = pages_data.into_iter().collect();
+            pages_data.sort_by(|(a, _), (b, _)| a.cmp(b));
             for (i, (_, mut page)) in pages_data.into_iter().enumerate() {
                 if page.is_section() {
                     pages.push(page);
@@ -731,7 +738,7 @@ fn can_build_site_with_pagination_for_taxonomy() {
     assert!(file_contains!(
         public,
         "sitemap.xml",
-        "<loc>https://replace-this-with-your-url.com/tags/a/page/8/</loc>"
+        &format!("<loc>https://replace-this-with-your-url.com/tags/a/page/{nb_a_pagers}/</loc>")
     ));
 
     // current_path
@@ -749,6 +756,8 @@ fn can_build_feeds() {
     // latest article is posts/extra-syntax.md
     assert!(file_contains!(public, "atom.xml", "Extra Syntax"));
     assert!(file_contains!(public, "atom.xml", "Simple article with shortcodes"));
+    assert!(!file_contains!(public, "atom.xml", "posts/tutorials/devops/docker/"));
+    assert!(file_contains!(public, "atom.xml", "posts/tutorials/devops/nix/"));
 
     // Test section feeds
     assert!(file_exists!(public, "posts/tutorials/programming/atom.xml"));
@@ -774,6 +783,11 @@ fn can_build_search_index() {
     assert!(Path::new(&public).exists());
     assert!(file_exists!(public, "elasticlunr.min.js"));
     assert!(file_exists!(public, "search_index.en.js"));
+
+    assert!(!file_contains!(public, "search_index.en.js", "posts/tutorials/programming/rust/"));
+    assert!(!file_contains!(public, "search_index.en.js", "posts/tutorials/devops/docker/"));
+    assert!(file_contains!(public, "search_index.en.js", "posts/tutorials/devops/nix/"));
+    assert!(file_contains!(public, "search_index.en.js", "posts/python/"));
 }
 
 #[test]
