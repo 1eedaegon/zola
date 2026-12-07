@@ -703,7 +703,7 @@ impl<'a> State<'a> {
     fn finish(mut self, ctx: &MarkdownContext) -> Result<Rendered> {
         self.render_footnotes(ctx);
         // Only now is every event in its final place: math is rendered all at once
-        self.errors.extend(math::render_events(&mut self.output, ctx.config.markdown.math.engine));
+        self.errors.extend(math::render_events(&mut self.output, ctx.math));
         let summary = self.build_summary(ctx);
 
         if !self.errors.is_empty() {
@@ -751,6 +751,7 @@ mod tests {
             current_permalink: "",
             current_path: "",
             insert_anchor: InsertAnchor::None,
+            math: config.markdown.math.engine,
         }
     }
 

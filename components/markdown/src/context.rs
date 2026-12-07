@@ -16,6 +16,8 @@ pub struct MarkdownContext<'a> {
     pub current_permalink: &'a str,
     pub current_path: &'a str,
     pub insert_anchor: InsertAnchor,
+    /// The engine rendering the math of this content
+    pub math: MathEngine,
 }
 
 impl<'a> MarkdownContext<'a> {
@@ -38,7 +40,7 @@ impl<'a> MarkdownContext<'a> {
         if self.config.markdown.github_alerts {
             opts.insert(Options::ENABLE_GFM);
         }
-        if self.config.markdown.math.engine != MathEngine::None {
+        if self.math != MathEngine::None {
             opts.insert(Options::ENABLE_MATH);
         }
         opts

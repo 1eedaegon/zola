@@ -13,6 +13,7 @@ mod split;
 use crate::SortBy;
 use crate::file_info::Kind;
 use crate::front_matter::split::RawFrontMatter;
+use config::MathEngine;
 use datetime::from_unknown_datetime;
 use errors::{Result, bail};
 use extra::{default_extra, deserialize_extra};
@@ -93,6 +94,8 @@ pub struct FrontMatter {
     pub include_in_feeds: bool,
     /// Whether to hide this page everywhere but still render it
     pub hidden: Option<bool>,
+    /// The engine rendering the math of this page, if not the one from `markdown.math` in the config
+    pub math: Option<MathEngine>,
     /// Any extra parameter present in the front matter
     #[serde(default = "default_extra", deserialize_with = "deserialize_extra")]
     pub extra: Value,
@@ -146,6 +149,7 @@ impl Default for FrontMatter {
             in_search_index: true,
             include_in_feeds: true,
             hidden: None,
+            math: None,
             extra: Value::from(Map::new()),
             sort_by: SortBy::None,
             paginate_by: None,
@@ -263,6 +267,7 @@ mod tests {
     use super::FrontMatter;
     use crate::file_info::Kind;
     use crate::front_matter::split::RawFrontMatter;
+    use config::MathEngine;
     use tera::Value;
     use tera::value::Key;
     use test_case::test_case;
@@ -703,6 +708,25 @@ authors:
             ),
             res2.authors
         );
+    }
+
+    #[test_case(&RawFrontMatter::Toml(r#"math = "typst""#); "toml")]
+    #[test_case(&RawFrontMatter::Yaml(r#"math: typst"#); "yaml")]
+    fn can_parse_math_engine(content: &RawFrontMatter) {
+        let res = FrontMatter::parse(content, Kind::Page).unwrap();
+        assert_eq!(res.math, Some(MathEngine::Typst));
+    }
+
+    #[test]
+    fn math_engine_is_inherited_by_default() {
+        let res = FrontMatter::parse(&RawFrontMatter::Toml(""), Kind::Page).unwrap();
+        assert_eq!(res.math, None);
+    }
+
+    #[test]
+    fn errors_on_unknown_math_engine() {
+        let content = RawFrontMatter::Toml(r#"math = "mathjax""#);
+        assert!(FrontMatter::parse(&content, Kind::Page).is_err());
     }
 
     #[test_case(r#"sort_by = "date""#, "sort_by"; "sort_by")]
