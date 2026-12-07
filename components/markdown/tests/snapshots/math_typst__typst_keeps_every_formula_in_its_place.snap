@@ -1,0 +1,7 @@
+---
+source: components/markdown/tests/math_typst.rs
+expression: "body(content, MathEngine::Typst)"
+---
+<p>First <math><mi>𝛼</mi></math>, then <math><mi>𝛽</mi></math>, then <math><mi>𝛼</mi></math> again.</p>
+<p><math display="block"><mi>𝛾</mi></math></p>
+<p>Last <math><mi>𝛿</mi></math>.</p>

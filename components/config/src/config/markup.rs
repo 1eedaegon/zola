@@ -144,6 +144,8 @@ pub enum MathEngine {
     None,
     /// Math is written in LaTeX and rendered to MathML.
     Latex,
+    /// Math is written in Typst and rendered to MathML.
+    Typst,
 }
 
 /// How the math found in Markdown is rendered.

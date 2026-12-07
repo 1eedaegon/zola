@@ -1161,7 +1161,9 @@ base_url = "example.com"
 
     #[test]
     fn can_parse_math_engine() {
-        for (name, engine) in [("none", MathEngine::None), ("latex", MathEngine::Latex)] {
+        for (name, engine) in
+            [("none", MathEngine::None), ("latex", MathEngine::Latex), ("typst", MathEngine::Typst)]
+        {
             let config = format!(
                 r#"
 title = "My Site"

@@ -115,6 +115,7 @@ svg_metadata = "0.6"
 tera = {version = "2.0.0", features = ["fast", "glob_fs", "preserve_order"] }
 time = "0.3"
 toml = "1.2"
+typml = "0.4"
 unic-langid = "0.9"
 unicode-segmentation = "1.2"
 url = "2"
